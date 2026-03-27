@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sabor Dinámico Premium</title>
+    <style>
+        :root {
+            --gold: #ffcc00;
+            --dark: #121212;
+            --glass: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            color: white;
+            background-color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        /* Fondo Parallax Principal */
+        .bg-main {
+            position: fixed;
+            top: -5%; left: -5%;
+            width: 110%; height: 110%;
+            background: url('https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1500&q=80') center/cover;
+            z-index: -2;
+            filter: brightness(0.3);
+            transition: transform 0.2s ease-out;
+        }
+
+        /* Contenedor de Imagen Flotante al hacer Clic */
+        #floating-dish-container {
+            position: fixed;
+            top: 50%; left: 70%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            pointer-events: none;
+            display: none;
+            animation: floatAnim 3s infinite ease-in-out;
+        }
+
+        #floating-dish-container img {
+            width: 350px;
+            height: 350px;
+            object-fit: contain;
+            filter: drop-shadow(0 20px 50px rgba(0,0,0,0.8));
+        }
+
+        @keyframes floatAnim {
+            0%, 100% { transform: translate(-50%, -55%) rotate(0deg); }
+            50% { transform: translate(-50%, -45%) rotate(5deg); }
+        }
+
+        header { text-align: center; padding: 60px 20px; }
+        
+        nav {
+            display: flex; justify-content: center; gap: 10px;
+            background: rgba(0,0,0,0.8); padding: 15px;
+            position: sticky; top: 0; z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn {
+            background: transparent; border: 1px solid var(--gold);
+            color: var(--gold); padding: 10px 20px; cursor: pointer;
+            transition: 0.3s; font-weight: bold;
+        }
+
+        .btn:hover, .btn.active { background: var(--gold); color: black; }
+
+        main { max-width: 1200px; margin: auto; display: flex; gap: 30px; padding: 20px; }
+
+        .menu-grid { flex: 2; }
+        .sidebar { flex: 1; display: flex; flex-direction: column; gap: 20px; }
+
+        .menu-section { display: none; animation: fadeIn 0.5s; }
+        .menu-section.active { display: block; }
+
+        .card {
+            background: var(--glass); padding: 20px; border-radius: 15px;
+            backdrop-filter: blur(5px); margin-bottom: 20px;
+        }
+
+        .plate-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.1);
+            cursor: pointer; transition: 0.3s;
+        }
+
+        .plate-item:hover { background: rgba(255,255,255,0.05); }
+
+        /* Carrito y Reserva */
+        .cart-list { list-style: none; padding: 0; }
+        input, select {
+            width: 100%; padding: 10px; margin: 10px 0;
+            background: rgba(0,0,0,0.5); border: 1px solid #444; color: white;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-main" id="parallaxBg"></div>
+
+    <div id="floating-dish-container">
+        <img id="dish-img" src="" alt="Platillo">
+    </div>
+
+    <header>
+        <h1>SABOR DINÁMICO</h1>
+        <p>Haz clic en un plato para verlo cobrar vida</p>
+    </header>
+
+    <nav>
+        <button class="btn active" onclick="tab(event, 'comidas')">COMIDAS</button>
+        <button class="btn" onclick="tab(event, 'postres')">POSTRES</button>
+        <button class="btn" onclick="tab(event, 'bebidas')">BEBIDAS</button>
+    </nav>
+
+    <main>
+        <div class="menu-grid">
+            <section id="comidas" class="menu-section active card">
+                <h2>🍴 Platos Fuertes</h2>
+                <div class="plate-item" onclick="viewPlate('https://es.pngtree.com/so/pasta-carbonara', 'Pasta Alfredo', 15)">
+                    <span>Pasta Alfredo</span> <b>$15.00</b>
+                </div>
+                <div class="plate-item" onclick="viewPlate('https://www.pngarts.com/files/3/Steak-PNG-High-Quality-Image.png', 'Corte Premium', 25)">
+                    <span>Corte Premium</span> <b>$25.00</b>
+                </div>
+            </section>
+
+            <section id="postres" class="menu-section card">
+                <h2>🍰 Postres</h2>
+                <div class="plate-item" onclick="viewPlate('https://www.pngarts.com/files/10/Chocolate-Cake-PNG-Photo.png', 'Pastel de Chocolate', 8)">
+                    <span>Pastel de Chocolate</span> <b>$8.00</b>
+                </div>
+            </section>
+
+            <section id="bebidas" class="menu-section card">
+                <h2>🍷 Bebidas</h2>
+                <div class="plate-item" onclick="viewPlate('https://www.pngarts.com/files/4/Cocktail-PNG-Transparent-Image.png', 'Cóctel de la Casa', 12)">
+                    <span>Cóctel de la Casa</span> <b>$12.00</b>
+                </div>
+            </section>
+        </div>
+
+        <div class="sidebar">
+            <div class="card">
+                <h3>🛒 Tu Carrito</h3>
+                <ul id="cart-list" class="cart-list"></ul>
+                <hr>
+                <p>Total: $<span id="total">0.00</span></p>
+                <button class="btn" style="width:100%" onclick="alert('Pedido procesado')">Pagar Ahora</button>
+            </div>
+
+            <div class="card">
+                <h3>📅 Reservar Mesa</h3>
+                <input type="text" placeholder="Nombre">
+                <input type="date">
+                <select>
+                    <option>1 Persona</option>
+                    <option>2 Personas</option>
+                    <option>4+ Personas</option>
+                </select>
+                <button class="btn" style="width:100%">Confirmar Reserva</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let carrito = [];
+        let total = 0;
+
+        // 1. Efecto Parallax de fondo
+        document.addEventListener('mousemove', (e) => {
+            const x = (window.innerWidth - e.pageX * 2) / 100;
+            const y = (window.innerHeight - e.pageY * 2) / 100;
+            document.getElementById('parallaxBg').style.transform = `translateX(${x}px) translateY(${y}px)`;
+        });
+
+        // 2. Mostrar Platillo con movimiento al hacer clic
+        function viewPlate(imgUrl, nombre, precio) {
+            const container = document.getElementById('floating-dish-container');
+            const img = document.getElementById('dish-img');
+            
+            // Cambiar imagen y mostrar
+            img.src = imgUrl;
+            container.style.display = 'block';
+
+            // Agregar al carrito automáticamente al hacer clic
+            agregarAlCarrito(nombre, precio);
+        }
+
+        // 3. Sistema de Carrito
+        function agregarAlCarrito(nombre, precio) {
+            carrito.push({nombre, precio});
+            actualizarCarrito();
+        }
+
+        function actualizarCarrito() {
+            const list = document.getElementById('cart-list');
+            const totalElt = document.getElementById('total');
+            list.innerHTML = '';
+            total = 0;
+
+            carrito.forEach((item) => {
+                const li = document.createElement('li');
+                li.className = 'item';
+                li.innerHTML = `<span>${item.nombre}</span> <span>$${item.precio}</span>`;
+                list.appendChild(li);
+                total += item.precio;
+            });
+            totalElt.innerText = total.toFixed(2);
+        }
+
+        // 4. Navegación de pestañas
+        function tab(evt, sectionId) {
+            document.querySelectorAll('.menu-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            evt.currentTarget.classList.add('active');
+        }
+    </script>
+</body>
+</html>
